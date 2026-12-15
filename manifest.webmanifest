@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Nokia 3310 Yılan Oyunu",
+  "short_name": "3310 Yılan",
+  "description": "Klasik Nokia 3310 yılan oyunu",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#182019",
+  "theme_color": "#c7d5a0",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
