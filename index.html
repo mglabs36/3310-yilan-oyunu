@@ -109,7 +109,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 let COLS=24,ROWS=14;let STEP=125;let wallMode=localStorage.getItem('snake3310-wall')==='death';let difficulty=localStorage.getItem('snake3310-difficulty')||'normal';
-let theme=localStorage.getItem('snake3310-theme')||'classic';let soundOn=localStorage.getItem('snake3310-sound')!=='off',vibrateOn=localStorage.getItem('snake3310-vibration')!=='off';let snake=[],food={x:14,y:7},dir={x:1,y:0},nextDir={x:1,y:0},directionQueue=[],timer=null,state='ready',score=0,best=Number(localStorage.getItem('snake3310-best')||0),lastTime=0,acc=0;
+let theme=localStorage.getItem('snake3310-theme')||'classic';let soundOn=localStorage.getItem('snake3310-sound')!=='off',vibrateOn=localStorage.getItem('snake3310-vibration')!=='off';let snake=[],food={x:14,y:7},bonusFood=null,bonusRemaining=0,normalFoodCount=0,dir={x:1,y:0},nextDir={x:1,y:0},directionQueue=[],timer=null,state='ready',score=0,best=Number(localStorage.getItem('snake3310-best')||0),lastTime=0,acc=0;
 $('best').textContent=fmt(best);
 function baseSpeed(){return difficulty==='easy'?155:difficulty==='hard'?95:125}
 function updateWallLabel(){$('wallLabel').textContent=wallMode?'DUVAR: ÖLÜM':'DUVAR: GEÇİŞ'}
@@ -127,19 +127,23 @@ function draw(){
  const block=(p,inset=.09)=>{ctx.fillRect((p.x+inset)*cw,(p.y+inset)*ch,cw*(1-inset*2),ch*(1-inset*2))};
  ctx.fillStyle=palette[1];snake.forEach((p,i)=>{block(p,i===0?.04:.13);if(i===0){ctx.fillStyle=palette[0];const ex=dir.x===1?.69:dir.x===-1?.2:.25,ey=dir.y===1?.69:dir.y===-1?.2:.25;ctx.fillRect((p.x+ex)*cw,(p.y+ey)*ch,Math.max(2,cw*.12),Math.max(2,ch*.12));ctx.fillStyle=palette[1]}});
  if(food){ctx.fillStyle=palette[1];const fx=food.x*cw,fy=food.y*ch;ctx.fillRect(fx+cw*.28,fy+ch*.28,cw*.44,ch*.44);ctx.fillRect(fx+cw*.42,fy+ch*.12,cw*.16,ch*.76)}
+ if(bonusFood){ctx.fillStyle=theme==='blue'?'#d04d3f':theme==='amber'?'#8b3d20':'#b33b25';const bx=bonusFood.x*cw,by=bonusFood.y*ch;ctx.beginPath();ctx.moveTo(bx+cw*.5,by+ch*.08);ctx.lineTo(bx+cw*.92,by+ch*.5);ctx.lineTo(bx+cw*.5,by+ch*.92);ctx.lineTo(bx+cw*.08,by+ch*.5);ctx.closePath();ctx.fill();ctx.fillStyle='#fff4cf';ctx.fillRect(bx+cw*.43,by+ch*.28,cw*.14,ch*.44)}
 }
-function placeFood(){let p;do{p={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}}while(snake.some(v=>v.x===p.x&&v.y===p.y));food=p}
-function reset(){snake=[{x:Math.min(7,COLS-4),y:Math.floor(ROWS/2)},{x:Math.min(6,COLS-3),y:Math.floor(ROWS/2)},{x:Math.min(5,COLS-2),y:Math.floor(ROWS/2)},{x:Math.min(4,COLS-1),y:Math.floor(ROWS/2)}];dir={x:1,y:0};nextDir={x:1,y:0};directionQueue=[];score=0;STEP=baseSpeed();$('score').textContent=fmt(score);placeFood();draw()}
+function randomEmptyCell(){let empty=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const occupied=snake.some(v=>v.x===x&&v.y===y)||(food&&food.x===x&&food.y===y)||(bonusFood&&bonusFood.x===x&&bonusFood.y===y);if(!occupied)empty.push({x,y})}return empty.length?empty[Math.floor(Math.random()*empty.length)]:null}
+function placeFood(){food=randomEmptyCell()}
+function spawnBonus(){bonusFood=randomEmptyCell();bonusRemaining=bonusFood?5000:0;}
+function clearBonus(){bonusFood=null;bonusRemaining=0}
+function reset(){snake=[{x:Math.min(7,COLS-4),y:Math.floor(ROWS/2)},{x:Math.min(6,COLS-3),y:Math.floor(ROWS/2)},{x:Math.min(5,COLS-2),y:Math.floor(ROWS/2)},{x:Math.min(4,COLS-1),y:Math.floor(ROWS/2)}];dir={x:1,y:0};nextDir={x:1,y:0};directionQueue=[];score=0;normalFoodCount=0;clearBonus();STEP=baseSpeed();$('score').textContent=fmt(score);placeFood();draw()}
 function beep(freq=620,duration=.055){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const a=new AC(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration);o.onended=()=>a.close()}catch{}}
 function buzz(ms=12){if(vibrateOn&&navigator.vibrate)navigator.vibrate(ms)}
 function tick(){
  if(directionQueue.length){dir=directionQueue.shift();nextDir=directionQueue.length?directionQueue[directionQueue.length-1]:dir;}const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
- const eating=head.x===food.x&&head.y===food.y;
+ const eating=head.x===food.x&&head.y===food.y;const eatingBonus=!!bonusFood&&head.x===bonusFood.x&&head.y===bonusFood.y;const willGrow=eating||eatingBonus;
  if(wallMode&&(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS)){gameOver();return}
- head.x=(head.x+COLS)%COLS;head.y=(head.y+ROWS)%ROWS;if(snake.slice(0,eating?snake.length:snake.length-1).some(p=>p.x===head.x&&p.y===head.y)){gameOver();return}
- snake.unshift(head);if(eating){score+=10;$('score').textContent=fmt(score);beep(850,.07);buzz(18);if(score>best){best=score;localStorage.setItem('snake3310-best',best);$('best').textContent=fmt(best)}STEP=Math.max(50,baseSpeed()-Math.floor(score/50)*5);placeFood()}else snake.pop();draw();
+ head.x=(head.x+COLS)%COLS;head.y=(head.y+ROWS)%ROWS;if(snake.slice(0,willGrow?snake.length:snake.length-1).some(p=>p.x===head.x&&p.y===head.y)){gameOver();return}
+ snake.unshift(head);if(eating){score+=10;normalFoodCount++;placeFood();if(normalFoodCount%5===0)spawnBonus();beep(850,.07);buzz(18)}else if(eatingBonus){score+=50;clearBonus();beep(1100,.12);buzz(45)}else snake.pop();if(eating||eatingBonus){$('score').textContent=fmt(score);if(score>best){best=score;localStorage.setItem('snake3310-best',best);$('best').textContent=fmt(best)}STEP=Math.max(50,baseSpeed()-Math.floor(score/50)*5)}draw();
 }
-function loop(t){if(state!=='playing')return;if(!lastTime)lastTime=t;acc+=Math.min(t-lastTime,250);lastTime=t;while(acc>=STEP){tick();acc-=STEP;if(state!=='playing')break}if(state==='playing')timer=requestAnimationFrame(loop)}
+function loop(t){if(state!=='playing')return;if(!lastTime)lastTime=t;const elapsed=Math.min(t-lastTime,250);lastTime=t;if(bonusFood){bonusRemaining-=elapsed;if(bonusRemaining<=0)clearBonus()}acc+=elapsed;while(acc>=STEP){tick();acc-=STEP;if(state!=='playing')break}if(state==='playing'){draw();timer=requestAnimationFrame(loop)}}
 function start(){cancelAnimationFrame(timer);reset();state='playing';$('overlay').classList.add('hidden');$('mode').textContent='SNAKE II';lastTime=0;acc=0;timer=requestAnimationFrame(loop)}
 function pause(){if(state==='playing'){state='paused';cancelAnimationFrame(timer);showOverlay('DURAKLATILDI','DEVAM ETMEK İÇİN 5 / OYNA','DEVAM ET')}else if(state==='paused'){state='playing';$('overlay').classList.add('hidden');lastTime=0;timer=requestAnimationFrame(loop)}}
 function showOverlay(title,msg,button){$('overlayTitle').textContent=title;$('overlayText').innerHTML=msg;$('start').textContent=button;$('overlay').classList.remove('hidden')}
