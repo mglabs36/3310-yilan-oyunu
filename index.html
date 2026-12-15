@@ -42,6 +42,15 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .footer{font:9px monospace;color:#65695f;letter-spacing:1px;margin-top:9px}
 .settings{position:absolute;right:18px;top:16px;border:0;background:transparent;color:#53574d;font-size:19px;padding:6px}
 .stats{display:flex;gap:16px;font: bold 10px monospace;color:var(--ink)}
+.settings-panel{position:absolute;inset:12px;z-index:20;background:linear-gradient(160deg,#e7e7d7,#c8c9b8);border:2px solid #59614f;border-radius:20px;box-shadow:0 12px 35px #0008,inset 0 1px #fff;display:none;flex-direction:column;gap:12px;padding:22px 18px;overflow:auto}
+.settings-panel.open{display:flex}
+.settings-head{display:flex;align-items:center;justify-content:space-between;font:bold 19px monospace;color:#26351d}
+.settings-close,.setting-action{border:1px solid #303a2b;border-radius:9px;background:linear-gradient(145deg,#62695f,#303832);color:#f0f0e4;padding:10px 13px;font-weight:bold}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #737b6544;font: bold 12px monospace;color:#34412b}
+.setting-row small{display:block;font:10px monospace;color:#58664b;margin-top:4px}
+.setting-action{min-width:116px;font: bold 11px monospace}
+.settings-note{font:10px/1.5 monospace;color:#59664b;margin-top:auto}
+
 @media(max-height:700px){.device{height:100dvh;min-height:0;padding:8px 14px;border-radius:18px}.brand{margin-bottom:5px}.key-area{padding-top:7px}.keypad{grid-template-rows:repeat(4,clamp(40px,6.5dvh,54px));gap:6px}.bottom-row{margin-top:8px}.footer{margin-top:4px}}
 @media(display-mode:standalone){body{padding:0}.device{height:100dvh;max-height:100dvh;width:min(100%,500px);border-radius:0;padding-top:max(10px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}}
 @media(orientation:landscape) and (max-height:520px){.device{width:min(94vw,850px);height:94dvh;min-height:0;flex-direction:row;gap:18px;padding:12px 22px}.brand{display:none}.screen-frame{width:48%;flex:none}.key-area{padding:0;flex:1}.softkeys{margin:0}.keypad{grid-template-rows:repeat(4,clamp(30px,10vh,42px));gap:4px;max-width:280px}.bottom-row{margin-top:5px}.footer{display:none}}
@@ -81,16 +90,28 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 </div>
 <div class="footer">3310 SERIES · EST. 2000</div>
 </section>
+<div class="settings-panel" id="settingsPanel" role="dialog" aria-modal="true" aria-label="Oyun ayarları">
+ <div class="settings-head"><span>OYUN AYARLARI</span><button class="settings-close" id="closeSettings">KAPAT ✕</button></div>
+ <div class="setting-row"><div>DUVAR MODU<small>Kenardan geç veya çarpınca oyunu bitir</small></div><button class="setting-action" id="wallSetting">DUVAR: GEÇİŞ</button></div>
+ <div class="setting-row"><div>ZORLUK<small>Yem topladıkça hız artar</small></div><button class="setting-action" id="difficultySetting">NORMAL</button></div>
+ <div class="setting-row"><div>SES<small>Yem ve oyun sesleri</small></div><button class="setting-action" id="soundSetting">AÇIK</button></div>
+ <div class="setting-row"><div>TİTREŞİM<small>Destekleyen cihazlarda</small></div><button class="setting-action" id="vibrationSetting">AÇIK</button></div>
+ <div class="setting-row"><div>REKORU SIFIRLA<small>En yüksek puanı sil</small></div><button class="setting-action" id="resetBest">SIFIRLA</button></div>
+ <div class="settings-note">Ayarların cihazında saklanır. Oyun alanı ve tuş takımı boyutları değiştirilmez.</div>
+</div>
 </main>
 <script>
 (()=>{
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let COLS=24,ROWS=14;let STEP=125;let wallMode=localStorage.getItem('snake3310-wall')==='death';
+let COLS=24,ROWS=14;let STEP=125;let wallMode=localStorage.getItem('snake3310-wall')==='death';let difficulty=localStorage.getItem('snake3310-difficulty')||'normal';
 let snake=[],food={x:14,y:7},dir={x:1,y:0},nextDir={x:1,y:0},directionQueue=[],timer=null,state='ready',score=0,best=Number(localStorage.getItem('snake3310-best')||0),soundOn=true,vibrateOn=true,lastTime=0,acc=0;
 $('best').textContent=fmt(best);
-function updateWallLabel(){$('wallLabel').textContent=wallMode?'DUVAR: ÖLÜM':'DUVAR: GEÇİŞ';$('settings').title=wallMode?'Duvar modu: çarpınca öl (değiştir)':'Duvar modu: duvardan geç (değiştir)';$('settings').textContent=wallMode?'▣':'⚙'}
+function baseSpeed(){return difficulty==='easy'?155:difficulty==='hard'?95:125}
+function updateWallLabel(){$('wallLabel').textContent=wallMode?'DUVAR: ÖLÜM':'DUVAR: GEÇİŞ'}
+function updateSettingsUI(){$('wallSetting').textContent=wallMode?'ÇARPINCA ÖL':'DUVAR: GEÇİŞ';$('difficultySetting').textContent=difficulty==='easy'?'KOLAY':difficulty==='hard'?'ZOR':'NORMAL';$('soundSetting').textContent=soundOn?'AÇIK':'KAPALI';$('vibrationSetting').textContent=vibrateOn?'AÇIK':'KAPALI'}
+
 updateWallLabel();
 function fmt(n){return String(n).padStart(3,'0')}
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));const unit=Math.min(canvas.width/24,canvas.height/14);COLS=Math.max(12,Math.floor(canvas.width/unit));ROWS=Math.max(14,Math.floor(canvas.height/unit));snake=snake.map(p=>({x:((p.x%COLS)+COLS)%COLS,y:((p.y%ROWS)+ROWS)%ROWS}));if(food)food={x:((food.x%COLS)+COLS)%COLS,y:((food.y%ROWS)+ROWS)%ROWS};if(snake.length&&snake.some((p,i)=>snake.slice(0,i).some(q=>q.x===p.x&&q.y===p.y)))reset();else draw()}
@@ -104,7 +125,7 @@ function draw(){
  if(food){ctx.fillStyle='#26351d';const fx=food.x*cw,fy=food.y*ch;ctx.fillRect(fx+cw*.28,fy+ch*.28,cw*.44,ch*.44);ctx.fillRect(fx+cw*.42,fy+ch*.12,cw*.16,ch*.76)}
 }
 function placeFood(){let p;do{p={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}}while(snake.some(v=>v.x===p.x&&v.y===p.y));food=p}
-function reset(){snake=[{x:Math.min(7,COLS-4),y:Math.floor(ROWS/2)},{x:Math.min(6,COLS-3),y:Math.floor(ROWS/2)},{x:Math.min(5,COLS-2),y:Math.floor(ROWS/2)},{x:Math.min(4,COLS-1),y:Math.floor(ROWS/2)}];dir={x:1,y:0};nextDir={x:1,y:0};directionQueue=[];score=0;STEP=125;$('score').textContent=fmt(score);placeFood();draw()}
+function reset(){snake=[{x:Math.min(7,COLS-4),y:Math.floor(ROWS/2)},{x:Math.min(6,COLS-3),y:Math.floor(ROWS/2)},{x:Math.min(5,COLS-2),y:Math.floor(ROWS/2)},{x:Math.min(4,COLS-1),y:Math.floor(ROWS/2)}];dir={x:1,y:0};nextDir={x:1,y:0};directionQueue=[];score=0;STEP=baseSpeed();$('score').textContent=fmt(score);placeFood();draw()}
 function beep(freq=620,duration=.055){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const a=new AC(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration);o.onended=()=>a.close()}catch{}}
 function buzz(ms=12){if(vibrateOn&&navigator.vibrate)navigator.vibrate(ms)}
 function tick(){
@@ -112,7 +133,7 @@ function tick(){
  const eating=head.x===food.x&&head.y===food.y;
  if(wallMode&&(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS)){gameOver();return}
  head.x=(head.x+COLS)%COLS;head.y=(head.y+ROWS)%ROWS;if(snake.slice(0,eating?snake.length:snake.length-1).some(p=>p.x===head.x&&p.y===head.y)){gameOver();return}
- snake.unshift(head);if(eating){score+=10;$('score').textContent=fmt(score);beep(850,.07);buzz(18);if(score>best){best=score;localStorage.setItem('snake3310-best',best);$('best').textContent=fmt(best)}STEP=Math.max(65,125-Math.floor(score/50)*5);placeFood()}else snake.pop();draw();
+ snake.unshift(head);if(eating){score+=10;$('score').textContent=fmt(score);beep(850,.07);buzz(18);if(score>best){best=score;localStorage.setItem('snake3310-best',best);$('best').textContent=fmt(best)}STEP=Math.max(50,baseSpeed()-Math.floor(score/50)*5);placeFood()}else snake.pop();draw();
 }
 function loop(t){if(state!=='playing')return;if(!lastTime)lastTime=t;acc+=Math.min(t-lastTime,250);lastTime=t;while(acc>=STEP){tick();acc-=STEP;if(state!=='playing')break}if(state==='playing')timer=requestAnimationFrame(loop)}
 function start(){cancelAnimationFrame(timer);reset();state='playing';$('overlay').classList.add('hidden');$('mode').textContent='SNAKE II';lastTime=0;acc=0;timer=requestAnimationFrame(loop)}
@@ -127,15 +148,22 @@ document.querySelectorAll('.key').forEach(b=>{b.addEventListener('pointerdown',e
 $('start').addEventListener('click',()=>state==='paused'?pause():start());
 $('select').addEventListener('click',()=>state==='playing'?pause():state==='paused'?pause():start());$('hash').addEventListener('click',pause);
 $('pause').addEventListener('click',pause);$('restart').addEventListener('click',start);
-$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♪ SES AÇIK':'♪ SES KAPALI';if(soundOn)beep()});
-$('settings').addEventListener('click',()=>{wallMode=!wallMode;localStorage.setItem('snake3310-wall',wallMode?'death':'wrap');updateWallLabel();beep(520,.04)});
+$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♪ SES AÇIK':'♪ SES KAPALI';updateSettingsUI();if(soundOn)beep()});
+$('settings').addEventListener('click',()=>{updateSettingsUI();$('settingsPanel').classList.add('open')});
+$('closeSettings').addEventListener('click',()=>$('settingsPanel').classList.remove('open'));
+$('wallSetting').addEventListener('click',()=>{wallMode=!wallMode;localStorage.setItem('snake3310-wall',wallMode?'death':'wrap');updateWallLabel();updateSettingsUI();beep(520,.04)});
+$('difficultySetting').addEventListener('click',()=>{difficulty=difficulty==='easy'?'normal':difficulty==='normal'?'hard':'easy';localStorage.setItem('snake3310-difficulty',difficulty);STEP=baseSpeed();updateSettingsUI();beep(560,.04)});
+$('soundSetting').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♪ SES AÇIK':'♪ SES KAPALI';updateSettingsUI();if(soundOn)beep()});
+$('vibrationSetting').addEventListener('click',()=>{vibrateOn=!vibrateOn;updateSettingsUI();buzz(18)});
+$('resetBest').addEventListener('click',()=>{best=0;localStorage.setItem('snake3310-best','0');$('best').textContent=fmt(0);beep(420,.04)});
+
 $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.exitFullscreen)await document.exitFullscreen()}catch{$('fullscreen').textContent='ANA EKRANA EKLE'}})
 document.addEventListener('keydown',e=>{const k={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k){e.preventDefault();setDirection(k)}if(e.code==='Space'||e.key==='#'){e.preventDefault();state==='playing'?pause():state==='paused'?pause():start()}if(e.key==='1')turn(1);if(e.key==='9')turn(-1);});
 let sx=0,sy=0;canvas.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});canvas.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;setDirection(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,160));
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-resize();reset();
+updateSettingsUI();$('sound').textContent=soundOn?'♪ SES AÇIK':'♪ SES KAPALI';resize();reset();
 })();
 </script>
 </body></html>
