@@ -53,7 +53,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 <h1 class="brand">NOKIA</h1>
 <section class="screen-frame">
 <div class="screen">
-<div class="status"><span id="mode">SNAKE II</span><span class="stats"><span>SKOR <b id="score">000</b></span><span>EN İYİ <b id="best">000</b></span></span></div>
+<div class="status"><span id="mode">SNAKE II</span><span id="wallLabel">DUVAR: GEÇİŞ</span><span class="stats"><span>SKOR <b id="score">000</b></span><span>EN İYİ <b id="best">000</b></span></span></div>
 <div class="play-area"><canvas id="game" aria-label="Yılan oyun alanı"></canvas></div>
 <div class="overlay" id="overlay">
 <div class="pixel-title" id="overlayTitle">SNAKE II</div>
@@ -87,9 +87,11 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let COLS=24;const ROWS=14,STEP=125;
+let COLS=24;const ROWS=14;let STEP=125;let wallMode=localStorage.getItem('snake3310-wall')==='death';
 let snake=[],food={x:14,y:7},dir={x:1,y:0},nextDir={x:1,y:0},directionQueue=[],timer=null,state='ready',score=0,best=Number(localStorage.getItem('snake3310-best')||0),soundOn=true,vibrateOn=true,lastTime=0,acc=0;
 $('best').textContent=fmt(best);
+function updateWallLabel(){$('wallLabel').textContent=wallMode?'DUVAR: ÖLÜM':'DUVAR: GEÇİŞ';$('settings').title=wallMode?'Duvar modu: çarpınca öl (değiştir)':'Duvar modu: duvardan geç (değiştir)';$('settings').textContent=wallMode?'▣':'⚙'}
+updateWallLabel();
 function fmt(n){return String(n).padStart(3,'0')}
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));const size=canvas.height/ROWS;COLS=Math.max(12,Math.floor(canvas.width/size));snake=snake.map(p=>({x:((p.x%COLS)+COLS)%COLS,y:((p.y%ROWS)+ROWS)%ROWS}));if(food)food={x:((food.x%COLS)+COLS)%COLS,y:((food.y%ROWS)+ROWS)%ROWS};draw()}
 function cell(){return canvas.height/ROWS}
@@ -103,14 +105,15 @@ function draw(){
  if(food){ctx.fillStyle='#26351d';const fx=ox+food.x*s,fy=oy+food.y*s;ctx.fillRect(fx+s*.28,fy+s*.28,s*.44,s*.44);ctx.fillRect(fx+s*.42,fy+s*.12,s*.16,s*.76)}
 }
 function placeFood(){let p;do{p={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}}while(snake.some(v=>v.x===p.x&&v.y===p.y));food=p}
-function reset(){snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7},{x:4,y:7}];dir={x:1,y:0};nextDir={x:1,y:0};directionQueue=[];score=0;$('score').textContent=fmt(score);placeFood();draw()}
+function reset(){snake=[{x:Math.min(7,COLS-4),y:Math.floor(ROWS/2)},{x:Math.min(6,COLS-3),y:Math.floor(ROWS/2)},{x:Math.min(5,COLS-2),y:Math.floor(ROWS/2)},{x:Math.min(4,COLS-1),y:Math.floor(ROWS/2)}];dir={x:1,y:0};nextDir={x:1,y:0};directionQueue=[];score=0;STEP=125;$('score').textContent=fmt(score);placeFood();draw()}
 function beep(freq=620,duration=.055){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const a=new AC(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration);o.onended=()=>a.close()}catch{}}
 function buzz(ms=12){if(vibrateOn&&navigator.vibrate)navigator.vibrate(ms)}
 function tick(){
  if(directionQueue.length){dir=directionQueue.shift();nextDir=directionQueue.length?directionQueue[directionQueue.length-1]:dir;}const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
  const eating=head.x===food.x&&head.y===food.y;
+ if(wallMode&&(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS)){gameOver();return}
  head.x=(head.x+COLS)%COLS;head.y=(head.y+ROWS)%ROWS;if(snake.slice(0,eating?snake.length:snake.length-1).some(p=>p.x===head.x&&p.y===head.y)){gameOver();return}
- snake.unshift(head);if(eating){score+=10;$('score').textContent=fmt(score);beep(850,.07);buzz(18);if(score>best){best=score;localStorage.setItem('snake3310-best',best);$('best').textContent=fmt(best)}placeFood()}else snake.pop();draw();
+ snake.unshift(head);if(eating){score+=10;$('score').textContent=fmt(score);beep(850,.07);buzz(18);if(score>best){best=score;localStorage.setItem('snake3310-best',best);$('best').textContent=fmt(best)}STEP=Math.max(65,125-Math.floor(score/50)*5);placeFood()}else snake.pop();draw();
 }
 function loop(t){if(state!=='playing')return;if(!lastTime)lastTime=t;acc+=Math.min(t-lastTime,250);lastTime=t;while(acc>=STEP){tick();acc-=STEP;if(state!=='playing')break}if(state==='playing')timer=requestAnimationFrame(loop)}
 function start(){cancelAnimationFrame(timer);reset();state='playing';$('overlay').classList.add('hidden');$('mode').textContent='SNAKE II';lastTime=0;acc=0;timer=requestAnimationFrame(loop)}
@@ -126,7 +129,7 @@ $('start').addEventListener('click',()=>state==='paused'?pause():start());
 $('select').addEventListener('click',()=>state==='playing'?pause():state==='paused'?pause():start());$('hash').addEventListener('click',pause);
 $('pause').addEventListener('click',pause);$('restart').addEventListener('click',start);
 $('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♪ SES AÇIK':'♪ SES KAPALI';if(soundOn)beep()});
-$('settings').addEventListener('click',()=>{vibrateOn=!vibrateOn;$('settings').textContent=vibrateOn?'⚙':'◌';$('settings').title=vibrateOn?'Titreşim açık':'Titreşim kapalı'});
+$('settings').addEventListener('click',()=>{wallMode=!wallMode;localStorage.setItem('snake3310-wall',wallMode?'death':'wrap');updateWallLabel();beep(520,.04)});
 $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.exitFullscreen)await document.exitFullscreen()}catch{$('fullscreen').textContent='ANA EKRANA EKLE'}})
 document.addEventListener('keydown',e=>{const k={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k){e.preventDefault();setDirection(k)}if(e.code==='Space'||e.key==='#'){e.preventDefault();state==='playing'?pause():state==='paused'?pause():start()}if(e.key==='1')turn(1);if(e.key==='9')turn(-1);});
 let sx=0,sy=0;canvas.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});canvas.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;setDirection(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))});
