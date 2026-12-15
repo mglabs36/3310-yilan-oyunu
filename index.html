@@ -95,7 +95,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
  <div class="setting-row"><div>DUVAR MODU<small>Kenardan geç veya çarpınca oyunu bitir</small></div><button class="setting-action" id="wallSetting">DUVAR: GEÇİŞ</button></div>
  <div class="setting-row"><div>ZORLUK<small>Yem topladıkça hız artar</small></div><button class="setting-action" id="difficultySetting">NORMAL</button></div>
  <div class="setting-row"><div>SES<small>Yem ve oyun sesleri</small></div><button class="setting-action" id="soundSetting">AÇIK</button></div>
- <div class="setting-row"><div>TİTREŞİM<small>Destekleyen cihazlarda</small></div><button class="setting-action" id="vibrationSetting">AÇIK</button></div>
+ <div class="setting-row"><div>TİTREŞİM<small id="vibrationNote">Her normal ve bonus yemde titreşim (destekleyen cihazlarda)</small></div><button class="setting-action" id="vibrationSetting">AÇIK</button></div>
  <div class="setting-row"><div>EKRAN TEMASI<small>Klasik, mavi veya amber LCD</small></div><button class="setting-action" id="themeSetting">KLASİK YEŞİL</button></div>
  <div class="setting-row"><div>İLK 10 SKOR<small>Bu cihazda kaydedilen en iyi sonuçlar</small></div><button class="setting-action" id="scoresToggle">SKORLARI GÖR</button></div>
  <div id="scoresList" style="display:none;background:#d5dbc2;border:1px solid #879474;border-radius:9px;padding:10px;font:11px/1.8 monospace;color:#34412b"></div>
@@ -109,11 +109,11 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
 let COLS=24,ROWS=14;let STEP=125;let wallMode=localStorage.getItem('snake3310-wall')==='death';let difficulty=localStorage.getItem('snake3310-difficulty')||'normal';
-let theme=localStorage.getItem('snake3310-theme')||'classic';let soundOn=localStorage.getItem('snake3310-sound')!=='off',vibrateOn=localStorage.getItem('snake3310-vibration')!=='off';let snake=[],food={x:14,y:7},bonusFood=null,bonusRemaining=0,normalFoodCount=0,dir={x:1,y:0},nextDir={x:1,y:0},directionQueue=[],timer=null,state='ready',score=0,best=Number(localStorage.getItem('snake3310-best')||0),lastTime=0,acc=0;
+const vibrationSupported=typeof navigator.vibrate==='function';let theme=localStorage.getItem('snake3310-theme')||'classic';let soundOn=localStorage.getItem('snake3310-sound')!=='off',vibrateOn=localStorage.getItem('snake3310-vibration')!=='off';let snake=[],food={x:14,y:7},bonusFood=null,bonusRemaining=0,normalFoodCount=0,dir={x:1,y:0},nextDir={x:1,y:0},directionQueue=[],timer=null,state='ready',score=0,best=Number(localStorage.getItem('snake3310-best')||0),lastTime=0,acc=0;
 $('best').textContent=fmt(best);
 function baseSpeed(){return difficulty==='easy'?155:difficulty==='hard'?95:125}
 function updateWallLabel(){$('wallLabel').textContent=wallMode?'DUVAR: ÖLÜM':'DUVAR: GEÇİŞ'}
-function updateSettingsUI(){$('wallSetting').textContent=wallMode?'ÇARPINCA ÖL':'DUVAR: GEÇİŞ';$('difficultySetting').textContent=difficulty==='easy'?'KOLAY':difficulty==='hard'?'ZOR':'NORMAL';$('soundSetting').textContent=soundOn?'AÇIK':'KAPALI';$('vibrationSetting').textContent=vibrateOn?'AÇIK':'KAPALI'}
+function updateSettingsUI(){$('wallSetting').textContent=wallMode?'ÇARPINCA ÖL':'DUVAR: GEÇİŞ';$('difficultySetting').textContent=difficulty==='easy'?'KOLAY':difficulty==='hard'?'ZOR':'NORMAL';$('soundSetting').textContent=soundOn?'AÇIK':'KAPALI';$('vibrationSetting').textContent=vibrationSupported?(vibrateOn?'AÇIK':'KAPALI'):'DESTEK YOK';$('vibrationSetting').disabled=!vibrationSupported;$('vibrationSetting').title=vibrationSupported?'Titreşim ayarını değiştir':'Bu tarayıcı titreşim API’sini desteklemiyor'}
 const themes={classic:['#c7d5a0','#26351d','#526443'],blue:['#a9c9d8','#183747','#345d70'],amber:['#e0c58b','#49351b','#76572c']};function applyTheme(){const t=themes[theme]||themes.classic;document.documentElement.style.setProperty('--screen',t[0]);document.documentElement.style.setProperty('--ink',t[1]);document.documentElement.style.setProperty('--ink-soft',t[2]);$('themeSetting').textContent=theme==='classic'?'KLASİK YEŞİL':theme==='blue'?'ELEKTRİK MAVİSİ':'AMBER';draw()}
 
 updateWallLabel();
@@ -135,7 +135,7 @@ function spawnBonus(){bonusFood=randomEmptyCell();bonusRemaining=bonusFood?5000:
 function clearBonus(){bonusFood=null;bonusRemaining=0}
 function reset(){snake=[{x:Math.min(7,COLS-4),y:Math.floor(ROWS/2)},{x:Math.min(6,COLS-3),y:Math.floor(ROWS/2)},{x:Math.min(5,COLS-2),y:Math.floor(ROWS/2)},{x:Math.min(4,COLS-1),y:Math.floor(ROWS/2)}];dir={x:1,y:0};nextDir={x:1,y:0};directionQueue=[];score=0;normalFoodCount=0;clearBonus();STEP=baseSpeed();$('score').textContent=fmt(score);placeFood();draw()}
 function beep(freq=620,duration=.055){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const a=new AC(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration);o.onended=()=>a.close()}catch{}}
-function buzz(ms=12){if(vibrateOn&&navigator.vibrate)navigator.vibrate(ms)}
+function buzz(ms=12){if(vibrateOn&&vibrationSupported){try{return navigator.vibrate(ms)}catch(e){return false}}return false}
 function tick(){
  if(directionQueue.length){dir=directionQueue.shift();nextDir=directionQueue.length?directionQueue[directionQueue.length-1]:dir;}const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
  const eating=head.x===food.x&&head.y===food.y;const eatingBonus=!!bonusFood&&head.x===bonusFood.x&&head.y===bonusFood.y;const willGrow=eating||eatingBonus;
@@ -162,7 +162,7 @@ $('closeSettings').addEventListener('click',()=>$('settingsPanel').classList.rem
 $('wallSetting').addEventListener('click',()=>{wallMode=!wallMode;localStorage.setItem('snake3310-wall',wallMode?'death':'wrap');updateWallLabel();updateSettingsUI();beep(520,.04)});
 $('difficultySetting').addEventListener('click',()=>{difficulty=difficulty==='easy'?'normal':difficulty==='normal'?'hard':'easy';localStorage.setItem('snake3310-difficulty',difficulty);STEP=baseSpeed();updateSettingsUI();beep(560,.04)});
 $('soundSetting').addEventListener('click',()=>{soundOn=!soundOn;localStorage.setItem('snake3310-sound',soundOn?'on':'off');$('sound').textContent=soundOn?'♪ SES AÇIK':'♪ SES KAPALI';updateSettingsUI();if(soundOn)beep()});
-$('vibrationSetting').addEventListener('click',()=>{vibrateOn=!vibrateOn;localStorage.setItem('snake3310-vibration',vibrateOn?'on':'off');updateSettingsUI();buzz(18)});
+$('vibrationSetting').addEventListener('click',()=>{if(!vibrationSupported)return;vibrateOn=!vibrateOn;localStorage.setItem('snake3310-vibration',vibrateOn?'on':'off');updateSettingsUI();buzz(18)});if(!vibrationSupported)$('vibrationNote').textContent='Bu tarayıcı titreşimi desteklemiyor; iPhone PWA’da çalışmaz.';
 $('themeSetting').addEventListener('click',()=>{theme=theme==='classic'?'blue':theme==='blue'?'amber':'classic';localStorage.setItem('snake3310-theme',theme);applyTheme();updateSettingsUI();beep(600,.05)});
 $('scoresToggle').addEventListener('click',()=>{const box=$('scoresList'),open=box.style.display==='none';box.style.display=open?'block':'none';$('scoresToggle').textContent=open?'GİZLE':'SKORLARI GÖR';const scores=JSON.parse(localStorage.getItem('snake3310-top10')||'[]');box.textContent=scores.length?scores.map((v,i)=>`${String(i+1).padStart(2,'0')}.  ${fmt(v)}`).join('\\n'):'Henüz kayıtlı skor yok.'});
 $('resetBest').addEventListener('click',()=>{best=0;localStorage.setItem('snake3310-best','0');localStorage.removeItem('snake3310-top10');$('best').textContent=fmt(0);$('scoresList').textContent='Skor listesi boş.';beep(420,.04)});
