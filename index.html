@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#c7d5a0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="3310 Yılan">
+<meta name="description" content="Nokia 3310 klasik yılan oyunu. Ücretsiz, çevrimdışı ve tam ekran PWA.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>3310 · Yılan Oyunu</title>
+<style>
+:root{color-scheme:light;--shell:#d9d8c8;--shell-dark:#aaa996;--screen:#c7d5a0;--ink:#26351d;--ink-soft:#526443;--key:#343b37;--key-hi:#59615a}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182019;font-family:Arial,Helvetica,sans-serif;touch-action:none;overscroll-behavior:none}body{display:grid;place-items:center;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);background:radial-gradient(ellipse at 50% 35%,#384b36 0,#1d2a20 48%,#111812 100%);color:var(--ink)}
+button{font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.device{width:min(100%,430px);height:min(94dvh,850px);min-height:520px;border-radius:42px;background:linear-gradient(135deg,#f0efdf,#b9b8a9 55%,#e3e1d1);padding:clamp(17px,5vw,27px);box-shadow:inset 2px 2px 4px #fff9,inset -4px -5px 10px #77786b,0 28px 65px #0009;display:flex;flex-direction:column;align-items:center;position:relative}
+.brand{font-size:clamp(17px,4vw,22px);font-weight:800;letter-spacing:5px;color:#44483f;margin:0 0 12px;text-shadow:0 1px #fff}
+.screen-frame{width:100%;background:#777e6c;border-radius:13px;padding:9px;box-shadow:inset 0 3px 7px #0009,0 1px 1px #fff8;position:relative}
+.screen{width:100%;aspect-ratio:1.58;background:var(--screen);border:2px solid #303a2b;border-radius:4px;position:relative;overflow:hidden;box-shadow:inset 0 0 15px #667b4933;display:flex;flex-direction:column}
+.status{height:23px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:2px 8px;font-family:monospace;font-weight:bold;font-size:12px;color:var(--ink);border-bottom:1px solid #73865c66}
+.play-area{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding:5px}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.overlay{position:absolute;inset:23px 0 0;background:#c7d5a0eF;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px;gap:7px}
+.overlay.hidden{display:none}.pixel-title{font:900 clamp(19px,5vw,26px)/1.1 monospace;letter-spacing:2px;color:var(--ink);text-shadow:2px 2px #91a575}
+.overlay p{font: bold 11px/1.5 monospace;color:#405333;margin:3px 0;max-width:250px}
+.primary{border:2px solid var(--ink);background:var(--ink);color:var(--screen);border-radius:3px;padding:10px 23px;font:bold 12px monospace;letter-spacing:1px;box-shadow:3px 3px 0 #71845b}
+.screen-help{font:10px monospace;color:#435536}
+.key-area{width:100%;flex:1;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:clamp(12px,4vh,30px) 0 0;min-height:0}
+.softkeys{width:100%;display:flex;justify-content:space-between;padding:0 10px;margin-bottom:12px}
+.softkey{border:0;background:transparent;color:#53574d;font-size:10px;font-weight:bold;letter-spacing:1px;padding:8px}
+.nav{width:156px;height:130px;position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:4px;flex:none}
+.key{border:1px solid #202722;background:linear-gradient(145deg,#5a625b,#252d29);color:#e3e6d8;box-shadow:0 4px 0 #171e1a,0 6px 8px #0004,inset 0 1px #ffffff25;border-radius:9px;font-weight:bold;display:grid;place-items:center;user-select:none}
+.key:active,.key.pressed{transform:translateY(3px);box-shadow:0 1px 0 #171e1a,inset 0 1px #0005}
+.up{grid-column:2;grid-row:1}.left{grid-column:1;grid-row:2}.center{grid-column:2;grid-row:2;font-size:9px}.right{grid-column:3;grid-row:2}.down{grid-column:2;grid-row:3}
+.key span{font-size:21px;line-height:1}
+.bottom-row{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding:0 8px}
+.action-key{width:70px;height:38px;border-radius:20px;border:1px solid #202722;background:linear-gradient(145deg,#62695f,#303832);color:#e5e7d9;font-size:10px;font-weight:bold;box-shadow:0 4px 0 #171e1a}
+.footer{font:9px monospace;color:#65695f;letter-spacing:1px;margin-top:12px}
+.settings{position:absolute;right:18px;top:16px;border:0;background:transparent;color:#53574d;font-size:19px;padding:6px}
+.stats{display:flex;gap:16px;font: bold 10px monospace;color:var(--ink)}
+@media(max-height:650px){.device{height:98dvh;min-height:0;padding:13px 19px;border-radius:28px}.brand{margin-bottom:6px}.key-area{padding-top:8px}.nav{height:108px;width:138px}.bottom-row{margin-top:9px}.footer{margin-top:4px}}
+@media(display-mode:standalone){body{padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}.device{height:100dvh;max-height:100dvh;width:min(100%,480px);border-radius:0;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+@media(orientation:landscape) and (max-height:520px){.device{width:min(94vw,850px);height:94dvh;min-height:0;flex-direction:row;gap:18px;padding:12px 22px}.brand{display:none}.screen-frame{width:55%;flex:none}.key-area{padding:0;flex:1}.softkeys{margin:0}.nav{height:105px}.bottom-row{margin-top:5px}.footer{display:none}}
+</style>
+</head>
+<body>
+<main class="device" aria-label="Nokia 3310 yılan oyunu">
+<button class="settings" id="settings" aria-label="Ayarlar" title="Ayarlar">⚙</button>
+<h1 class="brand">NOKIA</h1>
+<section class="screen-frame">
+<div class="screen">
+<div class="status"><span id="mode">SNAKE II</span><span class="stats"><span>SKOR <b id="score">000</b></span><span>EN İYİ <b id="best">000</b></span></span></div>
+<div class="play-area"><canvas id="game" aria-label="Yılan oyun alanı"></canvas></div>
+<div class="overlay" id="overlay">
+<div class="pixel-title" id="overlayTitle">SNAKE II</div>
+<p id="overlayText">KLASİK 3310 DENEYİMİ<br>YEMLERİ TOPLA, DUVARLARDAN KAÇ!</p>
+<button class="primary" id="start">OYNA</button>
+<div class="screen-help">OKLAR · SWIPE · SPACE</div>
+</div>
+</div>
+</section>
+<section class="key-area" aria-label="Oyun kontrolleri">
+<div class="softkeys"><button class="softkey" id="pause">Ⅱ DURAKLAT</button><button class="softkey" id="sound">♪ SES AÇIK</button></div>
+<div class="nav">
+<button class="key up" data-dir="up" aria-label="Yukarı"><span>▲</span></button>
+<button class="key left" data-dir="left" aria-label="Sol"><span>◀</span></button>
+<button class="key center" id="select">OK</button>
+<button class="key right" data-dir="right" aria-label="Sağ"><span>▶</span></button>
+<button class="key down" data-dir="down" aria-label="Aşağı"><span>▼</span></button>
+</div>
+<div class="bottom-row"><button class="action-key" id="restart">YENİ OYUN</button><button class="action-key" id="fullscreen">⛶ TAM EKRAN</button></div>
+<div class="footer">3310 SERIES · EST. 2000</div>
+</section>
+</main>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const COLS=24,ROWS=14,STEP=125;
+let snake=[],food={x:14,y:7},dir={x:1,y:0},nextDir={x:1,y:0},timer=null,state='ready',score=0,best=Number(localStorage.getItem('snake3310-best')||0),soundOn=true,vibrateOn=true,lastTime=0,acc=0;
+$('best').textContent=fmt(best);
+function fmt(n){return String(n).padStart(3,'0')}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));draw()}
+function cell(){return Math.min(canvas.width/COLS,canvas.height/ROWS)}
+function draw(){
+ const w=canvas.width,h=canvas.height,s=cell(),ox=(w-COLS*s)/2,oy=(h-ROWS*s)/2;
+ ctx.fillStyle='#c7d5a0';ctx.fillRect(0,0,w,h);
+ // Subtle LCD pixel grid
+ ctx.fillStyle='rgba(48,67,34,.045)';for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)ctx.fillRect(ox+x*s+ s*.86,oy+y*s+s*.86,Math.max(1,s*.07),Math.max(1,s*.07));
+ const block=(p,inset=.09)=>{ctx.fillRect(ox+p.x*s+s*inset,oy+p.y*s+s*inset,s*(1-inset*2),s*(1-inset*2))};
+ ctx.fillStyle='#26351d';snake.forEach((p,i)=>{block(p,i===0?.04:.13);if(i===0){ctx.fillStyle='#c7d5a0';const ex=dir.x===1?.69:dir.x===-1?.2:.25,ey=dir.y===1?.69:dir.y===-1?.2:.25;ctx.fillRect(ox+p.x*s+s*ex,oy+p.y*s+s*ey,Math.max(2,s*.12),Math.max(2,s*.12));ctx.fillStyle='#26351d'}});
+ if(food){ctx.fillStyle='#26351d';const fx=ox+food.x*s,fy=oy+food.y*s;ctx.fillRect(fx+s*.28,fy+s*.28,s*.44,s*.44);ctx.fillRect(fx+s*.42,fy+s*.12,s*.16,s*.76)}
+}
+function placeFood(){let p;do{p={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}}while(snake.some(v=>v.x===p.x&&v.y===p.y));food=p}
+function reset(){snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7},{x:4,y:7}];dir={x:1,y:0};nextDir={x:1,y:0};score=0;$('score').textContent=fmt(score);placeFood();draw()}
+function beep(freq=620,duration=.055){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const a=new AC(),o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=freq;g.gain.setValueAtTime(.035,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration);o.onended=()=>a.close()}catch{}}
+function buzz(ms=12){if(vibrateOn&&navigator.vibrate)navigator.vibrate(ms)}
+function tick(){
+ dir=nextDir;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+ const eating=head.x===food.x&&head.y===food.y;
+ if(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||snake.slice(0,eating?snake.length:snake.length-1).some(p=>p.x===head.x&&p.y===head.y)){gameOver();return}
+ snake.unshift(head);if(eating){score+=10;$('score').textContent=fmt(score);beep(850,.07);buzz(18);if(score>best){best=score;localStorage.setItem('snake3310-best',best);$('best').textContent=fmt(best)}placeFood()}else snake.pop();draw();
+}
+function loop(t){if(state!=='playing')return;if(!lastTime)lastTime=t;acc+=Math.min(t-lastTime,250);lastTime=t;while(acc>=STEP){tick();acc-=STEP;if(state!=='playing')break}if(state==='playing')timer=requestAnimationFrame(loop)}
+function start(){cancelAnimationFrame(timer);reset();state='playing';$('overlay').classList.add('hidden');$('mode').textContent='SNAKE II';lastTime=0;acc=0;timer=requestAnimationFrame(loop)}
+function pause(){if(state==='playing'){state='paused';cancelAnimationFrame(timer);showOverlay('DURAKLATILDI','DEVAM ETMEK İÇİN OK / OYNA','DEVAM ET')}else if(state==='paused'){state='playing';$('overlay').classList.add('hidden');lastTime=0;timer=requestAnimationFrame(loop)}}
+function showOverlay(title,msg,button){$('overlayTitle').textContent=title;$('overlayText').innerHTML=msg;$('start').textContent=button;$('overlay').classList.remove('hidden')}
+function gameOver(){state='over';cancelAnimationFrame(timer);beep(180,.25);buzz(100);showOverlay('OYUN BİTTİ','SKORUN: '+fmt(score)+'<br>YENİDEN DENE!','TEKRAR OYNA')}
+function setDirection(d){const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}},v=map[d];if(!v)return;if(v.x===-dir.x&&v.y===-dir.y)return;nextDir=v}
+document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();setDirection(d);b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),100)})});
+$('start').addEventListener('click',()=>state==='paused'?pause():start());
+$('select').addEventListener('click',()=>state==='playing'?pause():state==='paused'?pause():start());
+$('pause').addEventListener('click',pause);$('restart').addEventListener('click',start);
+$('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♪ SES AÇIK':'♪ SES KAPALI';if(soundOn)beep()});
+$('settings').addEventListener('click',()=>{vibrateOn=!vibrateOn;$('settings').textContent=vibrateOn?'⚙':'◌';$('settings').title=vibrateOn?'Titreşim açık':'Titreşim kapalı'});
+$('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.exitFullscreen)await document.exitFullscreen()}catch{$('fullscreen').textContent='ANA EKRANA EKLE'}})
+document.addEventListener('keydown',e=>{const k={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k){e.preventDefault();setDirection(k)}if(e.code==='Space'){e.preventDefault();state==='playing'?pause():state==='paused'?pause():start()}});
+let sx=0,sy=0;canvas.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});canvas.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;setDirection(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
+window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,160));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+resize();reset();
+})();
+</script>
+</body></html>
