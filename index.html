@@ -94,15 +94,14 @@ function updateWallLabel(){$('wallLabel').textContent=wallMode?'DUVAR: ÖLÜM':'
 updateWallLabel();
 function fmt(n){return String(n).padStart(3,'0')}
 function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));const unit=Math.min(canvas.width/24,canvas.height/14);COLS=Math.max(12,Math.floor(canvas.width/unit));ROWS=Math.max(14,Math.floor(canvas.height/unit));snake=snake.map(p=>({x:((p.x%COLS)+COLS)%COLS,y:((p.y%ROWS)+ROWS)%ROWS}));if(food)food={x:((food.x%COLS)+COLS)%COLS,y:((food.y%ROWS)+ROWS)%ROWS};if(snake.length&&snake.some((p,i)=>snake.slice(0,i).some(q=>q.x===p.x&&q.y===p.y)))reset();else draw()}
-function cell(){return Math.min(canvas.width/COLS,canvas.height/ROWS)}
 function draw(){
- const w=canvas.width,h=canvas.height,s=cell(),ox=(w-COLS*s)/2,oy=(h-ROWS*s)/2;
+ const w=canvas.width,h=canvas.height,cw=w/COLS,ch=h/ROWS;
  ctx.fillStyle='#c7d5a0';ctx.fillRect(0,0,w,h);
- // Subtle LCD pixel grid
- ctx.fillStyle='rgba(48,67,34,.045)';for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)ctx.fillRect(ox+x*s+ s*.86,oy+y*s+s*.86,Math.max(1,s*.07),Math.max(1,s*.07));
- const block=(p,inset=.09)=>{ctx.fillRect(ox+p.x*s+s*inset,oy+p.y*s+s*inset,s*(1-inset*2),s*(1-inset*2))};
- ctx.fillStyle='#26351d';snake.forEach((p,i)=>{block(p,i===0?.04:.13);if(i===0){ctx.fillStyle='#c7d5a0';const ex=dir.x===1?.69:dir.x===-1?.2:.25,ey=dir.y===1?.69:dir.y===-1?.2:.25;ctx.fillRect(ox+p.x*s+s*ex,oy+p.y*s+s*ey,Math.max(2,s*.12),Math.max(2,s*.12));ctx.fillStyle='#26351d'}});
- if(food){ctx.fillStyle='#26351d';const fx=ox+food.x*s,fy=oy+food.y*s;ctx.fillRect(fx+s*.28,fy+s*.28,s*.44,s*.44);ctx.fillRect(fx+s*.42,fy+s*.12,s*.16,s*.76)}
+ // Oyun ızgarası mevcut LCD alanının tamamını kullanır.
+ ctx.fillStyle='rgba(48,67,34,.045)';for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)ctx.fillRect((x+.86)*cw,(y+.86)*ch,Math.max(1,cw*.07),Math.max(1,ch*.07));
+ const block=(p,inset=.09)=>{ctx.fillRect((p.x+inset)*cw,(p.y+inset)*ch,cw*(1-inset*2),ch*(1-inset*2))};
+ ctx.fillStyle='#26351d';snake.forEach((p,i)=>{block(p,i===0?.04:.13);if(i===0){ctx.fillStyle='#c7d5a0';const ex=dir.x===1?.69:dir.x===-1?.2:.25,ey=dir.y===1?.69:dir.y===-1?.2:.25;ctx.fillRect((p.x+ex)*cw,(p.y+ey)*ch,Math.max(2,cw*.12),Math.max(2,ch*.12));ctx.fillStyle='#26351d'}});
+ if(food){ctx.fillStyle='#26351d';const fx=food.x*cw,fy=food.y*ch;ctx.fillRect(fx+cw*.28,fy+ch*.28,cw*.44,ch*.44);ctx.fillRect(fx+cw*.42,fy+ch*.12,cw*.16,ch*.76)}
 }
 function placeFood(){let p;do{p={x:Math.floor(Math.random()*COLS),y:Math.floor(Math.random()*ROWS)}}while(snake.some(v=>v.x===p.x&&v.y===p.y));food=p}
 function reset(){snake=[{x:Math.min(7,COLS-4),y:Math.floor(ROWS/2)},{x:Math.min(6,COLS-3),y:Math.floor(ROWS/2)},{x:Math.min(5,COLS-2),y:Math.floor(ROWS/2)},{x:Math.min(4,COLS-1),y:Math.floor(ROWS/2)}];dir={x:1,y:0};nextDir={x:1,y:0};directionQueue=[];score=0;STEP=125;$('score').textContent=fmt(score);placeFood();draw()}
