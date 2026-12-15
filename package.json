@@ -8,10 +8,10 @@
     "cap:sync": "npm run build && cap sync ios"
   },
   "dependencies": {
-    "@capacitor/core": "latest",
-    "@capacitor/ios": "latest"
+    "@capacitor/core": "7.6.11",
+    "@capacitor/ios": "7.6.11"
   },
   "devDependencies": {
-    "@capacitor/cli": "latest"
+    "@capacitor/cli": "7.6.11"
   }
 }
