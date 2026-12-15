@@ -28,22 +28,23 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .overlay p{font: bold 11px/1.5 monospace;color:#405333;margin:3px 0;max-width:250px}
 .primary{border:2px solid var(--ink);background:var(--ink);color:var(--screen);border-radius:3px;padding:10px 23px;font:bold 12px monospace;letter-spacing:1px;box-shadow:3px 3px 0 #71845b}
 .screen-help{font:10px monospace;color:#435536}
-.key-area{width:100%;flex:1;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:clamp(12px,4vh,30px) 0 0;min-height:0}
+.key-area{width:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:clamp(10px,2.2vh,20px) 0 0;min-height:0}
 .softkeys{width:100%;display:flex;justify-content:space-between;padding:0 10px;margin-bottom:12px}
 .softkey{border:0;background:transparent;color:#53574d;font-size:10px;font-weight:bold;letter-spacing:1px;padding:8px}
-.nav{width:156px;height:130px;position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:4px;flex:none}
-.key{border:1px solid #202722;background:linear-gradient(145deg,#5a625b,#252d29);color:#e3e6d8;box-shadow:0 4px 0 #171e1a,0 6px 8px #0004,inset 0 1px #ffffff25;border-radius:9px;font-weight:bold;display:grid;place-items:center;user-select:none}
+.keypad{width:min(100%,310px);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,clamp(43px,7.2vh,58px));gap:7px;flex:none}
+.key{border:1px solid #202722;background:linear-gradient(155deg,#687067 0%,#343c36 52%,#252d29 100%);color:#eef0e4;box-shadow:0 4px 0 #171e1a,0 6px 8px #0004,inset 0 1px #ffffff30;border-radius:12px;font-weight:bold;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;user-select:none;position:relative}
 .key:active,.key.pressed{transform:translateY(3px);box-shadow:0 1px 0 #171e1a,inset 0 1px #0005}
-.up{grid-column:2;grid-row:1}.left{grid-column:1;grid-row:2}.center{grid-column:2;grid-row:2;font-size:9px}.right{grid-column:3;grid-row:2}.down{grid-column:2;grid-row:3}
-.key span{font-size:21px;line-height:1}
-.bottom-row{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:22px;padding:0 8px}
-.action-key{width:70px;height:38px;border-radius:20px;border:1px solid #202722;background:linear-gradient(145deg,#62695f,#303832);color:#e5e7d9;font-size:10px;font-weight:bold;box-shadow:0 4px 0 #171e1a}
-.footer{font:9px monospace;color:#65695f;letter-spacing:1px;margin-top:12px}
+.key .digit{font-size:clamp(18px,5vw,23px);line-height:1;font-weight:800}
+.key .letters{font-size:8px;letter-spacing:1.4px;color:#c4cbbb;line-height:1.1}
+.key.utility{background:linear-gradient(155deg,#7a806f,#41483e 55%,#30372e)}
+.bottom-row{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:clamp(10px,2vh,18px);padding:0 8px}
+.action-key{width:42%;height:35px;border-radius:18px;border:1px solid #202722;background:linear-gradient(145deg,#62695f,#303832);color:#e5e7d9;font-size:10px;font-weight:bold;box-shadow:0 4px 0 #171e1a}
+.footer{font:9px monospace;color:#65695f;letter-spacing:1px;margin-top:9px}
 .settings{position:absolute;right:18px;top:16px;border:0;background:transparent;color:#53574d;font-size:19px;padding:6px}
 .stats{display:flex;gap:16px;font: bold 10px monospace;color:var(--ink)}
-@media(max-height:650px){.device{height:98dvh;min-height:0;padding:13px 19px;border-radius:28px}.brand{margin-bottom:6px}.key-area{padding-top:8px}.nav{height:108px;width:138px}.bottom-row{margin-top:9px}.footer{margin-top:4px}}
+@media(max-height:700px){.device{height:98dvh;min-height:0;padding:12px 18px;border-radius:28px}.brand{margin-bottom:5px}.key-area{padding-top:7px}.keypad{grid-template-rows:repeat(4,clamp(36px,6.6vh,48px));gap:5px}.bottom-row{margin-top:8px}.footer{margin-top:4px}}
 @media(display-mode:standalone){body{padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}.device{height:100dvh;max-height:100dvh;width:min(100%,480px);border-radius:0;padding-top:max(14px,env(safe-area-inset-top));padding-bottom:max(10px,env(safe-area-inset-bottom))}}
-@media(orientation:landscape) and (max-height:520px){.device{width:min(94vw,850px);height:94dvh;min-height:0;flex-direction:row;gap:18px;padding:12px 22px}.brand{display:none}.screen-frame{width:55%;flex:none}.key-area{padding:0;flex:1}.softkeys{margin:0}.nav{height:105px}.bottom-row{margin-top:5px}.footer{display:none}}
+@media(orientation:landscape) and (max-height:520px){.device{width:min(94vw,850px);height:94dvh;min-height:0;flex-direction:row;gap:18px;padding:12px 22px}.brand{display:none}.screen-frame{width:48%;flex:none}.key-area{padding:0;flex:1}.softkeys{margin:0}.keypad{grid-template-rows:repeat(4,clamp(30px,10vh,42px));gap:4px;max-width:280px}.bottom-row{margin-top:5px}.footer{display:none}}
 </style>
 </head>
 <body>
@@ -64,14 +65,20 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 </section>
 <section class="key-area" aria-label="Oyun kontrolleri">
 <div class="softkeys"><button class="softkey" id="pause">Ⅱ DURAKLAT</button><button class="softkey" id="sound">♪ SES AÇIK</button></div>
-<div class="nav">
-<button class="key up" data-dir="up" aria-label="Yukarı"><span>▲</span></button>
-<button class="key left" data-dir="left" aria-label="Sol"><span>◀</span></button>
-<button class="key center" id="select">OK</button>
-<button class="key right" data-dir="right" aria-label="Sağ"><span>▶</span></button>
-<button class="key down" data-dir="down" aria-label="Aşağı"><span>▼</span></button>
+<div class="keypad" aria-label="Nokia 3310 sayısal tuş takımı">
+<button class="key" data-key="1" aria-label="1, sola dön"><span class="digit">1</span><span class="letters">↶</span></button>
+<button class="key" data-key="2" data-dir="up" aria-label="2, yukarı"><span class="digit">2</span><span class="letters">▲ ABC</span></button>
+<button class="key" data-key="3" aria-label="3"><span class="digit">3</span><span class="letters">DEF</span></button>
+<button class="key" data-key="4" data-dir="left" aria-label="4, sol"><span class="digit">4</span><span class="letters">◀ GHI</span></button>
+<button class="key" data-key="5" id="select" aria-label="5, seç"><span class="digit">5</span><span class="letters">JKL</span></button>
+<button class="key" data-key="6" data-dir="right" aria-label="6, sağ"><span class="digit">6</span><span class="letters">MNO ▶</span></button>
+<button class="key" data-key="7" aria-label="7"><span class="digit">7</span><span class="letters">PQRS</span></button>
+<button class="key" data-key="8" data-dir="down" aria-label="8, aşağı"><span class="digit">8</span><span class="letters">TUV ▼</span></button>
+<button class="key" data-key="9" aria-label="9, sağa dön"><span class="digit">9</span><span class="letters">WXYZ ↷</span></button>
+<button class="key utility" data-key="*" id="restart" aria-label="Yıldız, yeni oyun"><span class="digit">*</span><span class="letters">YENİ</span></button>
+<button class="key utility" data-key="0" id="fullscreen" aria-label="0, tam ekran"><span class="digit">0</span><span class="letters">TAM EKRAN</span></button>
+<button class="key utility" data-key="#" id="hash" aria-label="Kare, duraklat"><span class="digit">#</span><span class="letters">DURAKLAT</span></button>
 </div>
-<div class="bottom-row"><button class="action-key" id="restart">YENİ OYUN</button><button class="action-key" id="fullscreen">⛶ TAM EKRAN</button></div>
 <div class="footer">3310 SERIES · EST. 2000</div>
 </section>
 </main>
@@ -102,23 +109,24 @@ function buzz(ms=12){if(vibrateOn&&navigator.vibrate)navigator.vibrate(ms)}
 function tick(){
  dir=nextDir;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
  const eating=head.x===food.x&&head.y===food.y;
- if(head.x<0||head.x>=COLS||head.y<0||head.y>=ROWS||snake.slice(0,eating?snake.length:snake.length-1).some(p=>p.x===head.x&&p.y===head.y)){gameOver();return}
+ head.x=(head.x+COLS)%COLS;head.y=(head.y+ROWS)%ROWS;if(snake.slice(0,eating?snake.length:snake.length-1).some(p=>p.x===head.x&&p.y===head.y)){gameOver();return}
  snake.unshift(head);if(eating){score+=10;$('score').textContent=fmt(score);beep(850,.07);buzz(18);if(score>best){best=score;localStorage.setItem('snake3310-best',best);$('best').textContent=fmt(best)}placeFood()}else snake.pop();draw();
 }
 function loop(t){if(state!=='playing')return;if(!lastTime)lastTime=t;acc+=Math.min(t-lastTime,250);lastTime=t;while(acc>=STEP){tick();acc-=STEP;if(state!=='playing')break}if(state==='playing')timer=requestAnimationFrame(loop)}
 function start(){cancelAnimationFrame(timer);reset();state='playing';$('overlay').classList.add('hidden');$('mode').textContent='SNAKE II';lastTime=0;acc=0;timer=requestAnimationFrame(loop)}
-function pause(){if(state==='playing'){state='paused';cancelAnimationFrame(timer);showOverlay('DURAKLATILDI','DEVAM ETMEK İÇİN OK / OYNA','DEVAM ET')}else if(state==='paused'){state='playing';$('overlay').classList.add('hidden');lastTime=0;timer=requestAnimationFrame(loop)}}
+function pause(){if(state==='playing'){state='paused';cancelAnimationFrame(timer);showOverlay('DURAKLATILDI','DEVAM ETMEK İÇİN 5 / OYNA','DEVAM ET')}else if(state==='paused'){state='playing';$('overlay').classList.add('hidden');lastTime=0;timer=requestAnimationFrame(loop)}}
 function showOverlay(title,msg,button){$('overlayTitle').textContent=title;$('overlayText').innerHTML=msg;$('start').textContent=button;$('overlay').classList.remove('hidden')}
 function gameOver(){state='over';cancelAnimationFrame(timer);beep(180,.25);buzz(100);showOverlay('OYUN BİTTİ','SKORUN: '+fmt(score)+'<br>YENİDEN DENE!','TEKRAR OYNA')}
 function setDirection(d){const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}},v=map[d];if(!v)return;if(v.x===-dir.x&&v.y===-dir.y)return;nextDir=v}
-document.querySelectorAll('[data-dir]').forEach(b=>{const d=b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();setDirection(d);b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),100)})});
+function turn(relative){const v=relative<0?{x:dir.y,y:-dir.x}:{x:-dir.y,y:dir.x};nextDir=v}
+document.querySelectorAll('.key').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();if(b.dataset.dir)setDirection(b.dataset.dir);else if(b.dataset.key==='1')turn(-1);else if(b.dataset.key==='9')turn(1);b.classList.add('pressed');setTimeout(()=>b.classList.remove('pressed'),110)})});
 $('start').addEventListener('click',()=>state==='paused'?pause():start());
-$('select').addEventListener('click',()=>state==='playing'?pause():state==='paused'?pause():start());
+$('select').addEventListener('click',()=>state==='playing'?pause():state==='paused'?pause():start());$('hash').addEventListener('click',pause);
 $('pause').addEventListener('click',pause);$('restart').addEventListener('click',start);
 $('sound').addEventListener('click',()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'♪ SES AÇIK':'♪ SES KAPALI';if(soundOn)beep()});
 $('settings').addEventListener('click',()=>{vibrateOn=!vibrateOn;$('settings').textContent=vibrateOn?'⚙':'◌';$('settings').title=vibrateOn?'Titreşim açık':'Titreşim kapalı'});
 $('fullscreen').addEventListener('click',async()=>{try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else if(document.exitFullscreen)await document.exitFullscreen()}catch{$('fullscreen').textContent='ANA EKRANA EKLE'}})
-document.addEventListener('keydown',e=>{const k={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k){e.preventDefault();setDirection(k)}if(e.code==='Space'){e.preventDefault();state==='playing'?pause():state==='paused'?pause():start()}});
+document.addEventListener('keydown',e=>{const k={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'}[e.key];if(k){e.preventDefault();setDirection(k)}if(e.code==='Space'||e.key==='#'){e.preventDefault();state==='playing'?pause():state==='paused'?pause():start()}if(e.key==='1')turn(-1);if(e.key==='9')turn(1);});
 let sx=0,sy=0;canvas.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});canvas.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;setDirection(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')pause()});
 window.addEventListener('resize',resize);window.addEventListener('orientationchange',()=>setTimeout(resize,160));
