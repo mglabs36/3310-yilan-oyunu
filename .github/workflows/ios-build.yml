@@ -63,6 +63,8 @@ jobs:
           mkdir -p build/Payload
           cp -R build/DerivedData/Build/Products/Release-iphoneos/App.app build/Payload/
           cd build && zip -r Nokia3310-iOS-unsigned.ipa Payload
+      - name: Check the package
+        run: scripts/check-ipa.sh build/Nokia3310-iOS-unsigned.ipa
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
