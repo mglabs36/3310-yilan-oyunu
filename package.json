@@ -1,6 +1,6 @@
 {
   "name": "nokia-3310-snake-capacitor",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "3310 Yılan: tarayıcıda çalışan yılan oyunu, Capacitor ile iOS paketi",
   "type": "module",

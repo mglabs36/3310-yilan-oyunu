@@ -53,18 +53,25 @@ export function playSound(name) {
 }
 
 // iPhone tarayıcısında titreşim yoktur; iOS paketinde telefonun dokunuş motoru Capacitor üzerinden çalışır.
+// quiet: bu süre içinde tuş titreşimi atlanır ki oyunun kendi titreşimi yarıda kesilmesin.
 const VIBRATIONS = {
-  eat: { ms: 18, native: ['impact', { style: 'MEDIUM' }] },
-  bonus: { ms: 45, native: ['notification', { type: 'SUCCESS' }] },
-  die: { ms: 100, native: ['notification', { type: 'ERROR' }] },
+  key: { ms: 8, native: ['impact', { style: 'LIGHT' }], quiet: 0 },
+  eat: { ms: 18, native: ['impact', { style: 'MEDIUM' }], quiet: 60 },
+  bonus: { ms: 45, native: ['notification', { type: 'SUCCESS' }], quiet: 250 },
+  die: { ms: 100, native: ['notification', { type: 'ERROR' }], quiet: 400 },
 };
 
 const nativeHaptics = Boolean(window.Capacitor?.PluginHeaders?.some(({ name }) => name === 'Haptics'));
 
 export const canVibrate = nativeHaptics || typeof navigator.vibrate === 'function';
 
+let quietUntil = 0;
+
 export function vibrate(name) {
-  const { ms, native } = VIBRATIONS[name];
+  const { ms, native, quiet } = VIBRATIONS[name];
+  const now = performance.now();
+  if (name === 'key' && now < quietUntil) return;
+  quietUntil = Math.max(quietUntil, now + quiet);
   if (nativeHaptics) window.Capacitor.nativePromise('Haptics', ...native).catch(() => {});
   else if (canVibrate) navigator.vibrate(ms);
 }

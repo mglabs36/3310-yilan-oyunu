@@ -1,7 +1,7 @@
 // Çevrimdışı çalışma. Önce ağ, olmazsa önbellek: yeni sürüm beklemeden gelir, internetsiz de açılır.
 // Dosya eklenince ASSETS listesine yaz ve VERSION'ı artır.
 
-const VERSION = 'yilan-v5';
+const VERSION = 'yilan-v6';
 const NETWORK_WAIT = 3000; // ms; zayıf bağlantıda önbelleğe geç
 const ASSETS = [
   './',

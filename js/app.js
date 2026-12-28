@@ -176,6 +176,13 @@ for (const button of document.querySelectorAll('.key')) {
   });
 }
 
+// Titreşim parmak değdiği anda gelir. Yakalama aşamasında dinlendiği için tuşun kendi işinden önce çalışır.
+document.addEventListener(
+  'pointerdown',
+  ({ target }) => target.closest('.key, .softkey, .icon-button, .lcd-button') && buzz('key'),
+  { capture: true },
+);
+
 const fullscreenRoot = document.documentElement;
 const canFullscreen = typeof fullscreenRoot.requestFullscreen === 'function' && document.fullscreenEnabled;
 const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone || 'Capacitor' in window;
