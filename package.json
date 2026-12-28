@@ -1,10 +1,12 @@
 {
   "name": "nokia-3310-snake-capacitor",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Nokia 3310 Snake PWA wrapped with Capacitor for iOS",
+  "description": "3310 Yılan: tarayıcıda çalışan yılan oyunu, Capacitor ile iOS paketi",
+  "type": "module",
   "scripts": {
-    "build": "node -e \"require('fs').mkdirSync('www',{recursive:true}); for (const f of ['index.html','manifest.webmanifest','sw.js','icon.svg']) require('fs').copyFileSync(f,'www/'+f)\"",
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
     "cap:sync": "npm run build && cap sync ios"
   },
   "dependencies": {

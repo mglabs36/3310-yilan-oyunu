@@ -1,21 +1,33 @@
-# Nokia 3310 Yılan Oyunu
+# 3310 Yılan
 
-Klasik Nokia tarzı, mobil öncelikli Snake oyunu. Saf HTML/CSS/JavaScript ile hazırlanmıştır; derleme veya bağımlılık gerekmez.
+Tuş takımlı klasik telefon tarzında yılan oyunu. Saf HTML, CSS ve JavaScript; tarayıcı sürümü derleme veya bağımlılık istemez.
 
-## Özellikler
-- Nokia 3310 esintili LCD ekran ve cihaz arayüzü
-- Ekrandaki yön tuşları, kaydırma hareketleri ve klavye kontrolleri
-- Duraklatma, yeniden başlatma, skor ve kalıcı en yüksek skor
-- Retro ses efektleri ve titreşim
-- Tam ekran API desteği ve iOS ana ekrana ekleme (standalone)
-- Service Worker ile çevrimdışı önbellek
+## Oynanış
+- **2 4 6 8:** yön. **1:** yukarı veya sola, **9:** aşağı veya sağa döner.
+- Ekranda parmağını kaydırarak ya da klavyede ok tuşları ve WASD ile de oynanır.
+- **5:** başlat, duraklat, sürdür. **\*:** yeni oyun. **#:** duraklat. **0:** tam ekran (destekleyen tarayıcılarda).
+- Yem 10 puandır. Her beş yemde bir, 5 saniye duran 50 puanlık bonus çıkar. Her 50 puanda yılan hızlanır.
+- Kesik çizgili kenardan karşıya geçilir, düz çizgili kenar duvardır.
 
-## GitHub Pages
-Repository Settings → Pages → Deploy from a branch → `main` / `/(root)` seçin.
+Duvar modu, zorluk, ekran rengi, ses, titreşim ve en iyi 10 skor Ayarlar'dadır ve cihazda saklanır.
 
-## iPhone'a yükleme
-1. GitHub Pages adresini Safari'de açın.
-2. Paylaş → Ana Ekrana Ekle.
-3. Ana ekrandaki simgeden açın; PWA desteklenen iOS sürümlerinde uygulama gibi, tarayıcı çerçevesi olmadan açılır.
+## Dosyalar
+| Dosya | Görevi |
+|---|---|
+| `js/game.js` | Oyun kuralları, tarayıcıdan bağımsız |
+| `js/lcd.js` | LCD paneli, piksel yazı tipi |
+| `js/renderer.js` | Oyunun ve menülerin çizimi |
+| `js/app.js` | Ekran akışı, tuşlar, kaydırma, ayarlar |
+| `js/feedback.js` | Ses ve titreşim |
+| `js/store.js` | Ayarlar ve skorlar |
+| `sw.js` | Çevrimdışı çalışma |
 
-Not: iOS'ta web tam ekran davranışını Safari/iOS yönetir; ana ekrana ekleme en iyi tam ekran deneyimini sağlar.
+## Bilgisayarda çalıştırma
+`npx http-server .` ile açın (dosyaya çift tıklamak yetmez, JavaScript modülleri sunucu ister). Kuralların testi: `npm test`.
+
+## Yayınlama
+- **Web:** GitHub Pages, `main` dalının kökünden yayınlar.
+- **iPhone paketi:** her değişiklikte GitHub Actions imzasız bir `.ipa` üretir (Actions → Build iOS app → Artifacts, 7 gün saklanır).
+
+## iPhone'a web uygulaması olarak ekleme
+Sayfayı Safari'de açın, Paylaş → Ana Ekrana Ekle deyin. Oyun tam ekran ve internetsiz açılır.
