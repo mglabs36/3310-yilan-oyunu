@@ -2,9 +2,20 @@ name: Build iOS app
 
 on:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: 'Sıra çok uzunsa öbür makineyi seç'
+        type: choice
+        default: macos-15
+        options: [macos-15, macos-15-intel]
   push:
     paths:
       - 'index.html'
+      - 'css/**'
+      - 'js/**'
+      - 'icons/**'
+      - 'scripts/**'
+      - 'test/**'
       - 'manifest.webmanifest'
       - 'sw.js'
       - 'icon.svg'
@@ -18,7 +29,7 @@ permissions:
 
 jobs:
   build-ios:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,12 +37,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Read version
+        run: echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: npm install
+      - name: Test game rules
+        run: npm test
       - name: Build web assets
         run: npm run build
       - name: Add iOS platform
         run: npx cap add ios
+      - name: Set app icon, splash and status bar
+        run: scripts/ios-assets.sh
       - name: Sync Capacitor
         run: npx cap sync ios
       - name: Build unsigned iOS app
@@ -42,15 +59,19 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             -derivedDataPath build/DerivedData build
       - name: Package unsigned app
         run: |
           mkdir -p build/Payload
           cp -R build/DerivedData/Build/Products/Release-iphoneos/App.app build/Payload/
-          cd build && zip -r Nokia3310-iOS-unsigned.ipa Payload
+          cd build && zip -qr "3310-Yilan-$VERSION.ipa" Payload
+      - name: Check the package
+        run: scripts/check-ipa.sh "build/3310-Yilan-$VERSION.ipa" "$VERSION"
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Nokia3310-iOS-unsigned
-          path: build/Nokia3310-iOS-unsigned.ipa
+          name: 3310-Yilan-${{ env.VERSION }}
+          path: build/3310-Yilan-${{ env.VERSION }}.ipa
           retention-days: 7
