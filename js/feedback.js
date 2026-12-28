@@ -52,8 +52,19 @@ export function playSound(name) {
   }
 }
 
-export const canVibrate = typeof navigator.vibrate === 'function';
+// iPhone tarayıcısında titreşim yoktur; iOS paketinde telefonun dokunuş motoru Capacitor üzerinden çalışır.
+const VIBRATIONS = {
+  eat: { ms: 18, native: ['impact', { style: 'MEDIUM' }] },
+  bonus: { ms: 45, native: ['notification', { type: 'SUCCESS' }] },
+  die: { ms: 100, native: ['notification', { type: 'ERROR' }] },
+};
 
-export function vibrate(ms) {
-  if (canVibrate) navigator.vibrate(ms);
+const nativeHaptics = Boolean(window.Capacitor?.PluginHeaders?.some(({ name }) => name === 'Haptics'));
+
+export const canVibrate = nativeHaptics || typeof navigator.vibrate === 'function';
+
+export function vibrate(name) {
+  const { ms, native } = VIBRATIONS[name];
+  if (nativeHaptics) window.Capacitor.nativePromise('Haptics', ...native).catch(() => {});
+  else if (canVibrate) navigator.vibrate(ms);
 }

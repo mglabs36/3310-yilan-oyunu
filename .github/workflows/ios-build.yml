@@ -37,6 +37,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Read version
+        run: echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
       - name: Install dependencies
         run: npm install
       - name: Test game rules
@@ -57,17 +59,19 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             -derivedDataPath build/DerivedData build
       - name: Package unsigned app
         run: |
           mkdir -p build/Payload
           cp -R build/DerivedData/Build/Products/Release-iphoneos/App.app build/Payload/
-          cd build && zip -r Nokia3310-iOS-unsigned.ipa Payload
+          cd build && zip -qr "3310-Yilan-$VERSION.ipa" Payload
       - name: Check the package
-        run: scripts/check-ipa.sh build/Nokia3310-iOS-unsigned.ipa
+        run: scripts/check-ipa.sh "build/3310-Yilan-$VERSION.ipa" "$VERSION"
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Nokia3310-iOS-unsigned
-          path: build/Nokia3310-iOS-unsigned.ipa
+          name: 3310-Yilan-${{ env.VERSION }}
+          path: build/3310-Yilan-${{ env.VERSION }}.ipa
           retention-days: 7

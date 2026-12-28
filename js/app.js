@@ -22,20 +22,20 @@ let lastFrame = 0;
 // --- Geri bildirim ----------------------------------------------------------
 
 const sound = (name) => settings.sound && playSound(name);
-const buzz = (ms) => settings.vibration && vibrate(ms);
+const buzz = (name) => settings.vibration && vibrate(name);
 
 function onGameEvent(type, data) {
   if (type === 'eat' || type === 'bonus') {
     renderer.addPopup(data.at, data.points);
     sound(type);
-    buzz(type === 'eat' ? 18 : 45);
+    buzz(type);
     return;
   }
   // Yılan öldü ya da alan tamamen doldu.
   record = scores.add(game.score);
   deathTimer = DEATH_PAUSE;
   sound(type === 'win' ? 'bonus' : 'die');
-  buzz(100);
+  buzz(type === 'win' ? 'bonus' : 'die');
   show('dying');
 }
 
@@ -326,7 +326,7 @@ $('sound').addEventListener('click', toggleSound);
 $('soundSwitch').addEventListener('change', toggleSound);
 $('vibrationSwitch').addEventListener('change', (event) => {
   changeSetting('vibration', event.target.checked);
-  buzz(18);
+  buzz('eat');
 });
 panel.addEventListener('change', ({ target }) => {
   if (target.type !== 'radio') return;

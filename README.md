@@ -27,7 +27,9 @@ Duvar modu, zorluk, ekran rengi, ses, titreşim ve en iyi 10 skor Ayarlar'dadır
 
 ## Yayınlama
 - **Web:** GitHub Pages, `main` dalının kökünden yayınlar.
-- **iPhone paketi:** her değişiklikte GitHub Actions imzasız bir `.ipa` üretir (Actions → Build iOS app → Artifacts, 7 gün saklanır).
+- **iPhone paketi:** her değişiklikte GitHub Actions imzasız bir `.ipa` üretir (Actions → Build iOS app → Artifacts, 7 gün saklanır). Sürüm numarası `package.json` dosyasından gelir.
+
+Titreşim Android tarayıcılarında ve iPhone paketinde çalışır; iPhone'da web sayfası olarak açılınca Safari desteklemediği için çalışmaz.
 
 ## iPhone'a web uygulaması olarak ekleme
 Sayfayı Safari'de açın, Paylaş → Ana Ekrana Ekle deyin. Oyun tam ekran ve internetsiz açılır.
