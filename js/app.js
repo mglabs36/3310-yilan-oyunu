@@ -143,7 +143,6 @@ const KEY_ACTIONS = {
   6: () => steer('right'),
   8: () => steer('down'),
   9: () => game?.steerDownRight(),
-  0: toggleFullscreen,
   '*': newGame,
   '#': togglePause,
 };
@@ -183,21 +182,8 @@ document.addEventListener(
   { capture: true },
 );
 
-const fullscreenRoot = document.documentElement;
-const canFullscreen = typeof fullscreenRoot.requestFullscreen === 'function' && document.fullscreenEnabled;
-const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone || 'Capacitor' in window;
-$('fullscreenHint').hidden = !canFullscreen;
-$('installHint').hidden = canFullscreen || Boolean(installed);
-
-async function toggleFullscreen() {
-  if (!canFullscreen) return;
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await fullscreenRoot.requestFullscreen();
-  } catch {
-    // Tarayıcı izin vermedi; oyun aynı boyutta sürer.
-  }
-}
+// navigator.standalone yalnızca iPhone ve iPad'in Safari'sinde vardır; ana ekrandan açılınca true olur.
+$('installHint').hidden = navigator.standalone !== false || 'Capacitor' in window;
 
 $('lcdButton').addEventListener('click', primaryAction);
 $('pause').addEventListener('click', togglePause);
